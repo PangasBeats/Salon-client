@@ -51,13 +51,13 @@ class MainActivity:ComponentActivity(){override fun onCreate(b:Bundle?){super.on
  LaunchedEffect(salonCode){
    if(salonCode.isNotBlank()){
      val db=FirebaseFirestore.getInstance()
-     db.collection("salons").document(salonCode).get().addOnSuccessListener{doc->
-       if(doc.exists()){
+     db.collection("salons").document(salonCode).addSnapshotListener{doc,_->
+       if(doc!=null && doc.exists()){
          salon=doc.getString("name")?:salon
          val svcs=(doc.get("services") as? List<*>)?.mapNotNull{it as? Map<*,*>}?.map{Svc(it["name"].toString(),(it["price"] as? Number)?.toInt()?:0,(it["minutes"] as? Number)?.toInt()?:30)}
-         if(!svcs.isNullOrEmpty()){serviceList=svcs;svc=svcs[0]}
+         if(!svcs.isNullOrEmpty()){serviceList=svcs;if(svcs.none{it.name==svc.name})svc=svcs[0]}
          val st=(doc.get("staff") as? List<*>)?.map{it.toString()}
-         if(!st.isNullOrEmpty()){staffList=listOf("Any staff")+st;staff="Any staff"}
+         if(!st.isNullOrEmpty()){staffList=listOf("Any staff")+st;if(staff !in staffList)staff="Any staff"}
          msg="Connected to "+salon
        } else msg="Salon code not found. Check code in settings."
      }
