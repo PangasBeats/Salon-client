@@ -77,7 +77,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(b:Bundle?){super.on
     item{Text("Choose Day",color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp)}
     item{Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)){days.forEach{(d,label)->FilterChip(date==d,{date=d},label={Text(label)})}}}
     item{Text("Choose Time",color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp)}
-    item{FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TIMES.forEach{t->val isTaken=taken.any{val p=it.split("|");p.size>=3&&p[0]==date&&(staff=="Any staff"||p[2]==staff||p[2]=="Any staff")&&run{val bs=p[1].split(":");val bStart=(bs[0].toIntOrNull()?:0)*60+(bs.getOrNull(1)?.toIntOrNull()?:0);val bDur=p.getOrNull(4)?.toIntOrNull()?.takeIf{d->d>0}?:serviceList.firstOrNull{sv->sv.name==p.getOrNull(3)}?.minutes?:30;val ts=t.split(":");val start=(ts[0].toIntOrNull()?:0)*60+(ts.getOrNull(1)?.toIntOrNull()?:0);start<bStart+bDur&&bStart<start+svc.minutes}};FilterChip(time==t,{time=t},label={Text(if(isTaken)t+" X" else t)},enabled=!isTaken)}}}
+    item{FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){TIMES.forEach{t->val isTaken=taken.any{val p=it.split("|");p.size>=3&&p[0]==date&&(staff=="Any staff"||p[2]==staff||p[2]=="Any staff")&&run{val bs=p[1].split(":");val bStart=(bs[0].toIntOrNull()?:0)*60+(bs.getOrNull(1)?.toIntOrNull()?:0);val bDur=p.getOrNull(4)?.toIntOrNull()?.takeIf{d->d>0}?:serviceList.firstOrNull{sv->sv.name==p.getOrNull(3)}?.mins?:30;val ts=t.split(":");val start=(ts[0].toIntOrNull()?:0)*60+(ts.getOrNull(1)?.toIntOrNull()?:0);start<bStart+bDur&&bStart<start+svc.mins}};FilterChip(time==t,{time=t},label={Text(if(isTaken)t+" X" else t)},enabled=!isTaken)}}}
     item{Text("Your Details",color=Color.White,fontWeight=FontWeight.Bold,fontSize=18.sp)}
     item{OutlinedTextField(name,{name=it},label={Text("Your name")},modifier=Modifier.fillMaxWidth())}
     item{OutlinedTextField(phone,{phone=it},label={Text("Your phone / WhatsApp")},modifier=Modifier.fillMaxWidth())}
@@ -92,7 +92,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(b:Bundle?){super.on
         ctx.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/$clean?text="+Uri.encode(text))))
         msg="Sent on WhatsApp. Add salon code in settings for instant booking."
       } else {
-        val data=hashMapOf<String,Any>("client" to name,"phone" to phone,"serviceName" to svc.name,"price" to svc.price,"staffName" to staff,"date" to date,"time" to time,"minutes" to svc.minutes,"imported" to false,"createdAt" to System.currentTimeMillis())
+        val data=hashMapOf<String,Any>("client" to name,"phone" to phone,"serviceName" to svc.name,"price" to svc.price,"staffName" to staff,"date" to date,"time" to time,"minutes" to svc.mins,"imported" to false,"createdAt" to System.currentTimeMillis())
         FirebaseFirestore.getInstance().collection("salons").document(salonCode).collection("bookings").add(data)
           .addOnSuccessListener{ref->myBooking=ref.id+"|"+date+"|"+time+"|"+svc.name+"|"+staff;prefs.edit().putString("mybooking",myBooking).apply();msg="Booking sent. Salon will confirm on WhatsApp."}
           .addOnFailureListener{msg="Booking failed: check internet and salon code"}
