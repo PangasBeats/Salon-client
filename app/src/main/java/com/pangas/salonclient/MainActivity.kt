@@ -49,6 +49,14 @@ class MainActivity:ComponentActivity(){override fun onCreate(b:Bundle?){super.on
  var staffList by remember{mutableStateOf(STAFF)}
  var taken by remember{mutableStateOf<Set<String>>(emptySet())}
  var myBooking by remember{mutableStateOf(prefs.getString("mybooking","")?:"")}
+ LaunchedEffect(date,staff,svc,taken){
+  val avail=TIMES.filter{t->
+   val past=date==days[0].first&&run{val c=Calendar.getInstance();val now=c.get(Calendar.HOUR_OF_DAY)*60+c.get(Calendar.MINUTE)+30;val q=t.split(":");(q[0].toIntOrNull()?:0)*60+(q.getOrNull(1)?.toIntOrNull()?:0)<=now}
+   val busy=taken.any{val pp=it.split("|");pp.size>=3&&pp[0]==date&&(staff=="Any staff"||pp[2]==staff||pp[2]=="Any staff")&&run{val bs=pp[1].split(":");val bStart=(bs[0].toIntOrNull()?:0)*60+(bs.getOrNull(1)?.toIntOrNull()?:0);val bDur=pp.getOrNull(4)?.toIntOrNull()?.takeIf{d->d>0}?:serviceList.firstOrNull{sv->sv.name==pp.getOrNull(3)}?.mins?:30;val ts=t.split(":");val start=(ts[0].toIntOrNull()?:0)*60+(ts.getOrNull(1)?.toIntOrNull()?:0);start<bStart+bDur&&bStart<start+svc.mins}}
+   !past&&!busy
+  }
+  if(avail.isNotEmpty()&&time !in avail)time=avail[0]
+ }
  LaunchedEffect(salonCode){
    if(salonCode.isNotBlank()){
      val db=FirebaseFirestore.getInstance()
